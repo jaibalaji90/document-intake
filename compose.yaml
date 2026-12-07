@@ -1,0 +1,42 @@
+x-app: &app
+  image: document-intake:local
+  build: .
+  init: true
+  depends_on:
+    db:
+      condition: service_healthy
+
+x-database: &database
+  DATABASE_URL: jdbc:postgresql://db:5432/intake
+  DATABASE_USER: intake
+  DATABASE_PASSWORD: intake
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: intake
+      POSTGRES_USER: intake
+      POSTGRES_PASSWORD: intake
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "intake", "-d", "intake"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  api:
+    <<: *app
+    environment:
+      <<: *database
+    ports:
+      - "127.0.0.1:${INTAKE_PORT:-8080}:8080"
+  worker:
+    <<: *app
+    environment:
+      <<: *database
+      SPRING_MAIN_WEB_APPLICATION_TYPE: none
+      INTAKE_WORKER_ENABLED: "true"
+
+volumes:
+  pgdata:

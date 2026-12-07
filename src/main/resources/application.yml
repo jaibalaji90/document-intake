@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: document-intake
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/intake}
+    username: ${DATABASE_USER:intake}
+    password: ${DATABASE_PASSWORD:intake}
+    hikari:
+      maximum-pool-size: 8
+  mvc:
+    problemdetails:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+intake:
+  worker:
+    enabled: false
+    poll-delay: 250ms
